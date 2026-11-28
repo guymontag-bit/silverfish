@@ -1,6 +1,9 @@
 import 'server-only'
+// A Supabase client for ANONYMOUS reads only. It holds no user session so
+// it is safe to share and to use inside 'use cache' functions.
+//NEVER use it for admin work.
 import { cacheLife, cacheTag } from 'next/cache'
-import { supabase } from '@/lib/supabase/server'
+import { supabase } from '@/lib/supabase/public'
 import { startOfTodayNY } from '@/lib/dates'
 import type { Category, PublicEvent } from '@/lib/types'
 

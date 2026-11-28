@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="mt-3 opacity-70">
         We could not find what you were looking for. It may have moved, or the event may no longer be listed.
       </p>
-      <Link href="/" className="mt-6 inline-block font-medium text-blue-700 hover:underline">
+      <Link href="/" className="mt-6 inline-block font-medium text-blue-700 dark:text-blue-400 hover:underline">
         Back to all events
       </Link>
     </main>
