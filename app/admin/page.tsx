@@ -1,46 +1,25 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { signOut } from '@/app/login/actions'
+import { requireAdmin } from '@/lib/auth'
 
-export const metadata: Metadata = {
-  title: 'Admin',
-  robots: { index: false, follow: false },
-}
+export const metadata: Metadata = { title: 'Admin dashboard' }
 
 export default function AdminHome() {
   return (
     <main id="main" className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-3xl font-bold tracking-tight">Admin</h1>
-      <Suspense fallback={<p className="mt-4 opacity-70">Checking your session…</p>}>
-        <SessionInfo />
+      <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+      <Suspense fallback={<p className="mt-4 opacity-70">Checking your access…</p>}>
+        <DashboardContent />
       </Suspense>
     </main>
   )
 }
 
-async function SessionInfo() {
-  const supabase = await createClient()
-  const { data } = await supabase.auth.getClaims()
-  const claims = data?.claims
-  if (!claims) redirect('/login')
-
-  const role = (claims.app_metadata as { role?: string } | undefined)?.role ?? 'none'
-
+async function DashboardContent() {
+  await requireAdmin() // the real check for this page
   return (
-    <div className="mt-4 space-y-4">
-      <p>
-        Signed in as <strong>{claims.email}</strong> · role: <strong>{role}</strong>
-      </p>
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="rounded-lg border border-neutral-400 px-4 py-2 text-sm font-semibold hover:bg-neutral-500/10"
-        >
-          Sign out
-        </button>
-      </form>
-    </div>
+    <p className="mt-4 opacity-80">
+      Signed in as an administrator. The review queue and event tools arrive in the next parts.
+    </p>
   )
 }

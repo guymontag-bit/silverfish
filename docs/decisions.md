@@ -96,3 +96,15 @@ Format: **Decision**, **Why**, **Tradeoff**, **Revisit when**.
 - **Why:** Public pages stay static and cachable, and no public response carries session cookies.
 - **Tradeoff:** Any future page that needs the signed in user has to be added to the matcher
 - **Revisit when:** Revisit this once a user-specific page view is needed
+
+## 16. Generic sign-in error message
+- **Decision:** Every failed sign-in shows the same message, "Incorrect email or password." The real error code is written to the server log only (never the email or password).
+- **Why:** The visitor can't tell whether an email has an account, which makes probing for valid accounts harder. The log still tells me what actually went wrong.
+- **Tradeoff:** A mistyped email looks the same as a wrong password, and cases like an unconfirmed account are hidden from the user. Debugging means reading server logs.
+- **Revisit when:** Organizer accounts are added in Phase 5 and users need clearer guidance, such as an unconfirmed email or a reset link.
+
+## 17. Always redirect to /admin after sign-in
+- **Decision:** After a successful sign-in, the visitor always goes to `/admin`. There is no `?next=` parameter.
+- **Why:** A return-to address in the URL can be abused as an open redirect, where a crafted login link sends a signed-in visitor to another site. Ignoring it removes that risk and keeps the code simple.
+- **Tradeoff:** Nobody returns to the page they originally requested. A deep link to an admin page ends at the admin home after signing in.
+- **Revisit when:** The admin area has enough pages that losing your place is annoying. Then add a `next` value that is validated to be a relative path under `/admin`.
