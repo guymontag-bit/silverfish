@@ -67,13 +67,32 @@ Format: **Decision**, **Why**, **Tradeoff**, **Revisit when**.
 - **Revisit when:** A patched picomatch is released, or at the start of each phase.
 
 ## 11. Admin role stored in app_metadata
-- **Decision:** Admins are identified by a role in `app_metadata`, set only from the server.
-- **Why:** Users can edit their own `user_metadata`, so a role stored there could be self-granted. The database can enforce `app_metadata`.
-- **Tradeoff:** Role changes apply after the login token refreshes.
-- **Revisit when:** Building the admin area.
+- **Decision:** Admins are identified by `role: "admin"` in `app_metadata`. It can be set only through privileged channels: SQL run by the project owner in the Supabase dashboard, or the Admin API with the secret key. Users cannot set it themselves.
+- **Why:** Users can edit their own `user_metadata`, so a role stored there could be self-granted. The database can enforce `app_metadata`, and the role is read from a token verified with `getClaims()`, never from an unchecked cookie.
+- **Tradeoff:** Role changes, including removing an admin, apply only after the login token refreshes, so access can linger briefly after a change.
+- **Revisit when:** Adding more admins, or before real users exist. A server-side promotion tool or two-factor login may be worth adding.
+- **Amended (Part A):** Wording corrected. The first admin was promoted with SQL in the dashboard, not from app code. See entry 13.
 
 ## 12. Hosting on Vercel's free plan
 - **Decision:** Start on the Hobby plan.
 - **Why:** Free, and the smoothest path for Next.js.
 - **Tradeoff:** Hobby is for non-commercial use only.
 - **Revisit when:** Ads, sponsorships, or any revenue are added. Then upgrade or move hosts.
+
+## 13. Public sign-ups disabled
+- **Decision:** Disable public sign ups at this stage
+- **Why:** Simplified rollout and no need at launch stage. Plus, Supabase has hard limits on email confirmation volume
+- **Tradeoff:** No self-service accounts until an invite or organizer flow exists
+- **Revisit when:** Revisit when launching (current plan phase 5)
+
+## 14. Two Supabase clients
+- **Decision:** An anonymous client (`lib/supabase/public.ts`) handles cached public reads. A cookie-aware client (`lib/supabase/server.ts`) handles admin pages and Server Actions. The cookie-aware client is never used inside a `use cache` function.
+- **Why:** Cached results are shared between visitors, so a session must never be part of them. Separating the clients also lets database rules do the work: anonymous queries see public data, and admin queries see more.
+- **Tradeoff:** Two clients to keep straight, with some duplicated query code. Public pages can never preview unpublished content, because they always run as an anonymous visitor. Using the wrong client fails safe or is rejected by Next.js (to be confirmed with a test), but it's still one more thing to remember.
+- **Revisit when:** Admin preview of unpublished events is needed, or the query duplication starts to hurt.
+
+## 15. Proxy runs only on /admin and /login
+- **Decision:** Restricting the proxy to run on only admin and login pages
+- **Why:** Public pages stay static and cachable, and no public response carries session cookies.
+- **Tradeoff:** Any future page that needs the signed in user has to be added to the matcher
+- **Revisit when:** Revisit this once a user-specific page view is needed
